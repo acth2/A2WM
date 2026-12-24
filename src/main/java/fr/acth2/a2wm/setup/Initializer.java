@@ -1,7 +1,8 @@
 package fr.acth2.a2wm.setup;
 
+import fr.acth2.a2util.A2Utils;
+import fr.acth2.a2wm.logger.Logger;
 import fr.acth2.a2wm.software.A2WM;
-import fr.acth2.a2wm.software.SyncManager;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -11,30 +12,30 @@ public class Initializer {
     private A2WM a2wm;
     private ScheduledExecutorService scheduler;
     private SyncManager syncManager;
+    private Environment environment;
 
-    public Initializer() {
-        this.preInit();
-        this.init();
-        this.postInit();
+    public Initializer() throws Exception {
+        this.environment = new Environment();
+        if (!environment.check()) A2Utils.stopProgram(1);
     }
 
-    // inits
-    private void preInit() {
+    public void preInit() {
         this.scheduler  = Executors.newSingleThreadScheduledExecutor();
         this.syncManager = new SyncManager();
     }
 
-    private void init() {
+    public void init() {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             this.syncManager.setStopped(true);
         }));
-    }
 
-    private void postInit() {
         this.a2wm = new A2WM(this);
     }
 
-    // getters
+    public void postInit() {
+        Logger.log("everything is ready a2wm is launching");
+    }
+
     public A2WM getA2wm() {
         return this.a2wm;
     }
@@ -45,5 +46,9 @@ public class Initializer {
 
     public SyncManager getSyncManager() {
         return this.syncManager;
+    }
+
+    public Environment getEnvironment() {
+        return environment;
     }
 }

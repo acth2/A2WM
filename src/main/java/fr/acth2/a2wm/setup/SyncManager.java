@@ -1,4 +1,4 @@
-package fr.acth2.a2wm.software;
+package fr.acth2.a2wm.setup;
 
 public class SyncManager {
     private volatile boolean hasStopped;

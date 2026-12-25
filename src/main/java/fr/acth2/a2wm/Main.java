@@ -20,8 +20,10 @@ public class Main {
         if (A2Utils.getProgramArguments().hasArg("help")) {
             if (!A2Utils.getProgramArguments().hasArg("silent")) {
                 System.out.println("a2wm help menu: ");
-                System.out.println(" -silent: The program wont print any log");
-                System.out.println(" -debug: The program will launch in debug mode");
+                System.out.println(" -silent: A2WM wont print any log.");
+                System.out.println(" -debug: A2WM will launch in debug mode.");
+                System.out.println(" -headless: A2WM will not launch any ui components.");
+                System.out.println(" -skiprc: A2WM will not execute the commands in the rc file");
             } else {
                 System.out.println("Why would you do that...");
             }

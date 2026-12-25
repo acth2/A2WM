@@ -1,30 +1,60 @@
 package fr.acth2.a2wm.setup;
 
 import fr.acth2.a2util.A2Utils;
-import fr.acth2.a2wm.logger.Logger;
-import fr.acth2.a2wm.software.A2WM;
+import fr.acth2.a2util.memory.MemoryManager;
+import fr.acth2.a2wm.Constants;
+import fr.acth2.a2wm.logger.SmartLogger;
+import fr.acth2.a2wm.softwares.A2WM;
 
+import java.io.File;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 
-// orders of initializations count \/
+// order of initializations counts
 public class Initializer {
     private A2WM a2wm;
     private ScheduledExecutorService scheduler;
     private SyncManager syncManager;
     private Environment environment;
+    private MemoryManager memoryManager;
 
     public Initializer() throws Exception {
         this.environment = new Environment();
         if (!environment.check()) A2Utils.stopProgram(1);
+
+        // setting up arguments variables with environment
+        if (A2Utils.getProgramArguments().hasArg("debug")) environment.setDebug();
+        if (A2Utils.getProgramArguments().hasArg("silent")) environment.setSilent();
+        if (A2Utils.getProgramArguments().hasArg("headless")) environment.setHeadless();
+        if (A2Utils.getProgramArguments().hasArg("skiprc")) environment.setSkiprc();
     }
 
-    public void preInit() {
+    public void preInit() throws Exception {
+        this.memoryManager = A2Utils.getMemoryManager();
         this.scheduler  = Executors.newSingleThreadScheduledExecutor();
         this.syncManager = new SyncManager();
+
+        // set default configuration
+        if (this.memoryManager.getBool("ran_once")) {
+            SmartLogger.log("running the first boot procedure");
+
+            this.memoryManager.setStr("theme", "preset_dark"); // manage themes
+            this.memoryManager.setBool("ran_once", true);
+        }
+
+        SmartLogger.log("checking the rc directory and file");
+        File configDirectory = new File(System.getProperty("user.home") + "/.config/a2wm");
+        configDirectory.mkdirs();
+
+        File a2wmrc = new File(configDirectory.getAbsolutePath() + "a2wmrc");
+        a2wmrc.createNewFile();
+
     }
 
-    public void init() {
+    public void init() throws Exception {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             this.syncManager.setStopped(true);
         }));
@@ -32,8 +62,28 @@ public class Initializer {
         this.a2wm = new A2WM(this);
     }
 
-    public void postInit() {
-        Logger.log("everything is ready a2wm is launching");
+    public void postInit() throws Exception {
+        this.a2wm.launch();
+        SmartLogger.log("everything is ready, running commands in a2wmrc file");
+
+        if (!this.environment.isSkiprc()) {
+            List<Process> processes = new ArrayList<>();
+
+            for (String line : Files.readAllLines(Constants.CONFIG_DIR.resolve("a2wmrc"))) {
+                line = line.trim();
+
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+
+                Process process = new ProcessBuilder("sh", "-c", line).inheritIO().start();
+                processes.add(process);
+            }
+
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                processes.forEach(Process::destroy);
+            }));
+        } else SmartLogger.log("skiprc argument is used so a2wmrc's commands are not going to be called");
     }
 
     public A2WM getA2wm() {
@@ -50,5 +100,9 @@ public class Initializer {
 
     public Environment getEnvironment() {
         return environment;
+    }
+
+    public MemoryManager getMemoryManager() {
+        return memoryManager;
     }
 }

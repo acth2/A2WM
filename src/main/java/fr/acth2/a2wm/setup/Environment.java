@@ -11,7 +11,7 @@ public class Environment {
         String display = System.getenv("DISPLAY");
         String wayland = System.getenv("WAYLAND_DISPLAY");
 
-        if (!(display != null && !display.isEmpty() && (wayland == null || wayland.isEmpty()))) {
+        if ((display == null || display.isEmpty()) || (wayland != null && !wayland.isEmpty())) {
             Logger.err("Environment error: DISPLAY is not set or a Wayland session is detected");
             return false;
         }

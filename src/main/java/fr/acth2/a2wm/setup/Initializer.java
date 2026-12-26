@@ -5,6 +5,7 @@ import fr.acth2.a2util.memory.MemoryManager;
 import fr.acth2.a2wm.Constants;
 import fr.acth2.a2wm.logger.SmartLogger;
 import fr.acth2.a2wm.softwares.A2WM;
+import fr.acth2.a2wm.x11.X11Connection;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -20,6 +21,7 @@ public class Initializer {
     private SyncManager syncManager;
     private Environment environment;
     private MemoryManager memoryManager;
+    private X11Connection x11Connection;
 
     public Initializer() throws Exception {
         this.environment = new Environment();
@@ -35,11 +37,16 @@ public class Initializer {
     public void preInit() throws Exception {
         this.memoryManager = A2Utils.getMemoryManager();
         this.scheduler  = Executors.newSingleThreadScheduledExecutor();
+        this.x11Connection = environment.getX11Connection();
         this.syncManager = new SyncManager();
 
         // set default configuration
         if (this.memoryManager.getBool("ran_once")) {
             SmartLogger.log("running the first boot procedure");
+
+            //topbar
+            A2Utils.getMemoryManager().setInt("topbar_padding", 10);
+            A2Utils.getMemoryManager().setInt("topbar_height", 35);
 
             this.memoryManager.setStr("theme", "preset_dark"); // manage themes
             this.memoryManager.setBool("ran_once", true);
@@ -104,5 +111,9 @@ public class Initializer {
 
     public MemoryManager getMemoryManager() {
         return memoryManager;
+    }
+
+    public X11Connection getX11Connection() {
+        return x11Connection;
     }
 }

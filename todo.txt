@@ -1,0 +1,1 @@
+make the makefiles use prefix and make the wrapper configure itself with make to point to the correct customs paths if used

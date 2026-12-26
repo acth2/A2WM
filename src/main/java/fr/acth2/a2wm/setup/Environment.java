@@ -1,12 +1,18 @@
 package fr.acth2.a2wm.setup;
 
+import com.sun.jna.platform.unix.X11;
 import fr.acth2.a2util.logging.Logger;
+import fr.acth2.a2wm.x11.X11Connection;
+import fr.acth2.a2wm.x11.X11WindowManagerDetector;
+
+import java.awt.*;
 
 public class Environment {
     private boolean isHeadless;
     private boolean isSilent;
     private boolean isDebug;
     private boolean isSkiprc;
+    private X11Connection x11Connection;
 
     public Environment() {
         this.isHeadless = false;
@@ -16,30 +22,37 @@ public class Environment {
     }
 
     public boolean check() throws Exception {
-        String display = System.getenv("DISPLAY");
-        String wayland = System.getenv("WAYLAND_DISPLAY");
+        String displayEnv = System.getenv("DISPLAY");
+        String waylandEnv = System.getenv("WAYLAND_DISPLAY");
 
-        // check the windowing systems
-        if ((display == null || display.isEmpty()) || (wayland != null && !wayland.isEmpty())) {
+        if (displayEnv == null || displayEnv.isBlank() || (waylandEnv != null && !waylandEnv.isBlank())) {
             Logger.err("Environment error: DISPLAY is not set or a Wayland session is detected");
             return false;
         }
 
-        // wmctrl existence check
-        if (new ProcessBuilder("sh", "-c", "command -v wmctrl").start().waitFor() != 0) {
-            Logger.err("Environment error: wmctrl is not installed");
+        // Check feh
+        try {
+            if (new ProcessBuilder("sh", "-c", "command -v feh").start().waitFor() != 0) {
+                Logger.err("Environment error: feh is not installed");
+                return false;
+            }
+        } catch (Exception e) {
+            Logger.err("Environment error: unable to check feh");
             return false;
         }
 
-        // feh existence check
-        if (new ProcessBuilder("sh", "-c", "command -v feh").start().waitFor() != 0) {
-            Logger.err("Environment error: feh is not installed");
+        try {
+            x11Connection = new X11Connection();
+        } catch (Exception e) {
+            Logger.err("Environment error: cannot connect to X11");
             return false;
         }
 
-        // check if another wm isn't already running
-        if (new ProcessBuilder("wmctrl", "-m").redirectErrorStream(true).start().waitFor() == 0) {
+        X11WindowManagerDetector detector = new X11WindowManagerDetector(x11Connection);
+        if (detector.isAnotherWindowManagerRunning()) {
             Logger.err("Environment error: another WM is running");
+            x11Connection.close();
+            x11Connection = null;
             return false;
         }
 
@@ -76,5 +89,10 @@ public class Environment {
 
     public boolean isSkiprc() {
         return this.isSkiprc;
+    }
+
+
+    public X11Connection getX11Connection() {
+        return x11Connection;
     }
 }

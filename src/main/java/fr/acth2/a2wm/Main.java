@@ -1,6 +1,7 @@
 package fr.acth2.a2wm;
 
 import fr.acth2.a2util.A2Utils;
+import fr.acth2.a2util.logging.Logger;
 import fr.acth2.a2util.themes.Theme;
 import fr.acth2.a2wm.setup.Initializer;
 
@@ -9,6 +10,10 @@ public class Main {
         computeHelp();
 
         A2Utils.setup("a2wm", args, Theme.DARK);
+
+        Logger.debugLog("loading a2wm_jawt lib");
+        System.loadLibrary("a2wm_jawt");
+
         Initializer initializer = new Initializer();
 
         initializer.preInit();

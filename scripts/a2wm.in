@@ -1,0 +1,10 @@
+
+#!/bin/sh
+
+A2WM_HOME="@PREFIX@/share/a2wm"
+A2WM_LIB="@PREFIX@/lib/a2wm"
+
+exec java \
+    -Djava.library.path="$A2WM_LIB" \
+    -cp "$A2WM_HOME/A2WM.jar:$A2WM_HOME/lib/*" \
+    a2wm.Main "$@"

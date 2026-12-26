@@ -25,7 +25,7 @@ public class SmartLogger {
         Logger.log("Log: " + log);
     }
 
-    public static void warn(String log, boolean debug) {
+    public static void warn(String log) {
         if (A2Utils.getProgramArguments().hasArg("silent")) {
             return;
         }
@@ -33,7 +33,7 @@ public class SmartLogger {
         Logger.log("Warning: " + log);
     }
 
-    public static void err(String log, boolean debug) {
+    public static void err(String log) {
         if (A2Utils.getProgramArguments().hasArg("silent")) {
             return;
         }

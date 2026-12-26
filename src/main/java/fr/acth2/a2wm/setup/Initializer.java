@@ -5,7 +5,9 @@ import fr.acth2.a2util.memory.MemoryManager;
 import fr.acth2.a2wm.Constants;
 import fr.acth2.a2wm.logger.SmartLogger;
 import fr.acth2.a2wm.softwares.A2WM;
+import fr.acth2.a2wm.softwares.database.WindowIds;
 import fr.acth2.a2wm.x11.X11Connection;
+import fr.acth2.a2wm.x11.X11WindowAttributes;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -22,6 +24,8 @@ public class Initializer {
     private Environment environment;
     private MemoryManager memoryManager;
     private X11Connection x11Connection;
+    private X11WindowAttributes x11WindowAttributes;
+    private WindowIds windowIds;
 
     public Initializer() throws Exception {
         this.environment = new Environment();
@@ -38,6 +42,8 @@ public class Initializer {
         this.memoryManager = A2Utils.getMemoryManager();
         this.scheduler  = Executors.newSingleThreadScheduledExecutor();
         this.x11Connection = environment.getX11Connection();
+        this.x11WindowAttributes = new X11WindowAttributes(x11Connection);
+        this.windowIds = new WindowIds();
         this.syncManager = new SyncManager();
 
         // set default configuration
@@ -45,8 +51,8 @@ public class Initializer {
             SmartLogger.log("running the first boot procedure");
 
             //topbar
-            A2Utils.getMemoryManager().setInt("topbar_padding", 10);
-            A2Utils.getMemoryManager().setInt("topbar_height", 35);
+            A2Utils.getMemoryManager().setInt("topbar_padding", 4);
+            A2Utils.getMemoryManager().setInt("topbar_height", 24);
 
             this.memoryManager.setStr("theme", "preset_dark"); // manage themes
             this.memoryManager.setBool("ran_once", true);
@@ -58,7 +64,6 @@ public class Initializer {
 
         File a2wmrc = new File(configDirectory.getAbsolutePath() + "a2wmrc");
         a2wmrc.createNewFile();
-
     }
 
     public void init() throws Exception {
@@ -106,14 +111,22 @@ public class Initializer {
     }
 
     public Environment getEnvironment() {
-        return environment;
+        return this.environment;
     }
 
     public MemoryManager getMemoryManager() {
-        return memoryManager;
+        return this.memoryManager;
     }
 
     public X11Connection getX11Connection() {
-        return x11Connection;
+        return this.x11Connection;
+    }
+
+    public X11WindowAttributes getX11WindowAttributes() {
+        return this.x11WindowAttributes;
+    }
+
+    public WindowIds getWindowIds() {
+        return this.windowIds;
     }
 }

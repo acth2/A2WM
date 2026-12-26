@@ -4,11 +4,11 @@
 #include <stdint.h>
 
 JNIEXPORT jlong JNICALL
-Java_NativeTest_getWindowId(
+Java_JAWTBridge_getWindowId(
     JNIEnv *env,
     jobject self,
-    jobject component
-) {
+    jobject component) {
+
     JAWT awt;
     awt.version = JAWT_VERSION_1_4;
 

@@ -7,6 +7,5 @@ public class TopbarTest {
         TopBar topBar = new TopBar();
 
         topBar.setVisible(true);
-
     }
 }

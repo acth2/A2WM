@@ -51,8 +51,30 @@ public class Initializer {
             SmartLogger.log("running the first boot procedure");
 
             //topbar
-            A2Utils.getMemoryManager().setInt("topbar_padding", 4);
-            A2Utils.getMemoryManager().setInt("topbar_height", 24);
+            this.memoryManager.setBool("topbar_enabled", true);
+            this.memoryManager.setInt("topbar_padding", 4);
+            this.memoryManager.setInt("topbar_height", 24);
+            this.memoryManager.setStr("topbar_content",
+                    "{"
+                            + "\"background_color\":\"0 0 0\","
+                            + "\"outline_color\":\"0 0 0\","
+                            + "\"transparence\":\"25\","
+                            + "\"left\":{\"0\":\"focused_window_title\"},"
+                            + "\"center\": {},"
+                            + "\"right\":{"
+                            + "\"0\":\"date\","
+                            + "\"1\":\"time\","
+                            + "\"2\":\"-\","
+                            + "\"3\":\"tray\","
+                            + "\"4\":\"-\","
+                            + "\"5\":\"cpu%max\","
+                            + "\"6\":\"-\","
+                            + "\"7\":\"ram%max\","
+                            + "\"8\":\"-\","
+                            + "\"9\":\"volume\""
+                            + "}"
+                  + "}"
+            );
 
             this.memoryManager.setStr("theme", "preset_dark"); // manage themes
             this.memoryManager.setBool("ran_once", true);
@@ -112,10 +134,6 @@ public class Initializer {
 
     public Environment getEnvironment() {
         return this.environment;
-    }
-
-    public MemoryManager getMemoryManager() {
-        return this.memoryManager;
     }
 
     public X11Connection getX11Connection() {

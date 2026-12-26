@@ -10,8 +10,6 @@ import fr.acth2.a2wm.x11.X11Connection;
 public class A2WM {
     private final boolean loadUi;
     private final Initializer initializer;
-    private final WindowIds windowsIds;
-    private final X11Connection x11Connection;
 
     private final TopBar topBar;
     // ...
@@ -19,8 +17,6 @@ public class A2WM {
     public A2WM(Initializer initializer) {
         this.initializer = initializer;
         this.loadUi = !initializer.getEnvironment().isHeadless();
-        this.windowsIds = initializer.getWindowIds();
-        this.x11Connection = initializer.getX11Connection();
 
         this.topBar = new TopBar();
 
@@ -39,10 +35,10 @@ public class A2WM {
     }
 
     public void populateIds() {
-        this.windowsIds.setTopbarId(this.x11Connection.getWindowId(topBar));
+        this.initializer.getWindowIds().setTopbarId(this.initializer.getX11Connection().getWindowId(topBar));
     }
 
     public void assignAttributes() {
-        this.initializer.getX11WindowAttributes().addFlag(this.windowsIds.getTopbarId(), Flag.TOPBAR);
+        this.initializer.getX11WindowAttributes().addFlag(this.initializer.getWindowIds().getTopbarId(), Flag.TOPBAR);
     }
 }

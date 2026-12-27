@@ -13,15 +13,15 @@ public class X11Connection implements AutoCloseable {
     private final JAWTBridge jawtBridge;
 
     public X11Connection() {
-        x11 = X11.INSTANCE;
+        this.x11 = X11.INSTANCE;
 
-        display = x11.XOpenDisplay(null);
+        display = this.x11.XOpenDisplay(null);
 
         if (display == null) {
             throw new IllegalStateException("Unable to connect to X11. Check DISPLAY.");
         }
 
-        jawtBridge = new JAWTBridge();
+        this.jawtBridge = new JAWTBridge();
         SmartLogger.log("connected to x11", true);
     }
     public long getWindowId(Component component) {
@@ -33,7 +33,7 @@ public class X11Connection implements AutoCloseable {
             throw new IllegalStateException("Component has no native peer. Make it displayable first.");
         }
 
-        long windowId = jawtBridge.getWindowId(component);
+        long windowId = this.jawtBridge.getWindowId(component);
         if (windowId == 0) {
             throw new IllegalStateException("Unable to retrieve the X11 window ID.");
         }
@@ -43,25 +43,25 @@ public class X11Connection implements AutoCloseable {
 
     @Override
     public void close() {
-        if (display != null) {
-            x11.XCloseDisplay(display);
+        if (this.display != null) {
+            this.x11.XCloseDisplay(this.display);
             SmartLogger.log("disconnected from x11", true);
         }
     }
 
     public X11 getX11() {
-        return x11;
+        return this.x11;
     }
 
     public X11.Display getDisplay() {
-        return display;
+        return this.display;
     }
 
     public boolean isConnected() {
-        return display != null;
+        return this.display != null;
     }
 
     public JAWTBridge getJawtBridge() {
-        return jawtBridge;
+        return this.jawtBridge;
     }
 }

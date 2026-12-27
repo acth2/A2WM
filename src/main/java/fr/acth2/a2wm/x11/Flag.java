@@ -10,6 +10,6 @@ public enum Flag {
     }
 
     public String getAtomName() {
-        return atomName;
+        return this.atomName;
     }
 }

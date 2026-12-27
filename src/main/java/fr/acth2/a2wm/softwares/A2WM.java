@@ -16,11 +16,9 @@ public class A2WM {
 
     public A2WM(Initializer initializer) {
         this.initializer = initializer;
-        this.loadUi = !initializer.getEnvironment().isHeadless();
+        this.loadUi = !this.initializer.getEnvironment().isHeadless();
 
-        this.topBar = new TopBar();
-
-        this.populateIds();
+        this.topBar = new TopBar(initializer.getScheduler(), initializer.getTopBarSettings());
     }
 
     public void launch() {
@@ -30,6 +28,7 @@ public class A2WM {
             this.topBar.setVisible(true);
             // ...
 
+            this.populateIds();
             this.assignAttributes();
         }
     }

@@ -7,9 +7,8 @@ import fr.acth2.a2wm.setup.Initializer;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        computeHelp();
-
         A2Utils.setup("a2wm", args, Theme.DARK);
+        computeHelp();
 
         Logger.debugLog("loading a2wm_jawt lib");
         System.loadLibrary("a2wm_jawt");
@@ -32,7 +31,8 @@ public class Main {
             } else {
                 System.out.println("Why would you do that...");
             }
-            System.exit(0);
+
+            A2Utils.stopProgram(0);
         }
     }
 }

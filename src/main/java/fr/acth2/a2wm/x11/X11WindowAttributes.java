@@ -20,28 +20,27 @@ public class X11WindowAttributes {
 
     public void addFlag(long windowId, Flag flag) {
         X11.Window window = new X11.Window(windowId);
-        X11.Atom property = x11.XInternAtom(display, flag.getAtomName(), false);
+        X11.Atom property = this.x11.XInternAtom(display, flag.getAtomName(), false);
 
         Memory data = new Memory(1);
         data.setByte(0, (byte) 0);
 
-        x11.XChangeProperty(
-                display,
+        this.x11.XChangeProperty(
+                this.display,
                 window,
                 property,
                 X11.XA_STRING,
                 8,
                 X11.PropModeReplace,
                 data,
-                0
-        );
+                0);
 
-        x11.XFlush(display);
+        this.x11.XFlush(display);
     }
 
     public boolean hasFlag(long windowId, Flag flag) {
         X11.Window window = new X11.Window(windowId);
-        X11.Atom property = x11.XInternAtom(display, flag.getAtomName(), false);
+        X11.Atom property = this.x11.XInternAtom(display, flag.getAtomName(), false);
 
         X11.AtomByReference actualType = new X11.AtomByReference();
         IntByReference actualFormat = new IntByReference();
@@ -49,7 +48,7 @@ public class X11WindowAttributes {
         NativeLongByReference bytesAfter = new NativeLongByReference();
         PointerByReference data = new PointerByReference();
 
-        int status = x11.XGetWindowProperty(
+        int status = this.x11.XGetWindowProperty(
                 display,
                 window,
                 property,
@@ -70,18 +69,18 @@ public class X11WindowAttributes {
             return status == 0 && actualType.getValue() != null && actualType.getValue().longValue() != 0;
         } finally {
             if (pointer != null) {
-                x11.XFree(pointer);
+                this.x11.XFree(pointer);
             }
         }
     }
 
     public void removeFlag(long windowId, Flag flag) {
-        x11.XDeleteProperty(
-                display,
+        this.x11.XDeleteProperty(
+                this.display,
                 new X11.Window(windowId),
-                x11.XInternAtom(display, flag.getAtomName(), false)
+                this.x11.XInternAtom(this.display, flag.getAtomName(), false)
         );
 
-        x11.XFlush(display);
+        this.x11.XFlush(this.display);
     }
 }

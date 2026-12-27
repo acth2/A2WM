@@ -6,6 +6,8 @@ import fr.acth2.a2wm.Constants;
 import fr.acth2.a2wm.logger.SmartLogger;
 import fr.acth2.a2wm.softwares.A2WM;
 import fr.acth2.a2wm.softwares.database.WindowIds;
+import fr.acth2.a2wm.softwares.sync.TaskScheduler;
+import fr.acth2.a2wm.softwares.topbar.TopBarSettings;
 import fr.acth2.a2wm.x11.X11Connection;
 import fr.acth2.a2wm.x11.X11WindowAttributes;
 
@@ -19,13 +21,15 @@ import java.util.concurrent.ScheduledExecutorService;
 // order of initializations counts
 public class Initializer {
     private A2WM a2wm;
-    private ScheduledExecutorService scheduler;
+    private TaskScheduler scheduler;
     private SyncManager syncManager;
     private Environment environment;
     private MemoryManager memoryManager;
     private X11Connection x11Connection;
     private X11WindowAttributes x11WindowAttributes;
     private WindowIds windowIds;
+
+    private TopBarSettings topBarSettings;
 
     public Initializer() throws Exception {
         this.environment = new Environment();
@@ -40,11 +44,12 @@ public class Initializer {
 
     public void preInit() throws Exception {
         this.memoryManager = A2Utils.getMemoryManager();
-        this.scheduler  = Executors.newSingleThreadScheduledExecutor();
         this.x11Connection = environment.getX11Connection();
         this.x11WindowAttributes = new X11WindowAttributes(x11Connection);
         this.windowIds = new WindowIds();
         this.syncManager = new SyncManager();
+        this.scheduler  = new TaskScheduler(this.memoryManager.getInt("scheduler_threads", 2), this.getSyncManager());
+        this.topBarSettings = new TopBarSettings();
 
         // set default configuration
         if (this.memoryManager.getBool("ran_once")) {
@@ -54,10 +59,11 @@ public class Initializer {
             this.memoryManager.setBool("topbar_enabled", true);
             this.memoryManager.setInt("topbar_padding", 4);
             this.memoryManager.setInt("topbar_height", 24);
+            this.memoryManager.setInt("topbar_outline", 1);
             this.memoryManager.setStr("topbar_content",
                     "{"
-                            + "\"background_color\":\"0 0 0\","
-                            + "\"outline_color\":\"0 0 0\","
+                            + "\"background_color\":\"# # #\","
+                            + "\"outline_color\":\"# # #\","
                             + "\"transparence\":\"25\","
                             + "\"left\":{\"0\":\"focused_window_title\"},"
                             + "\"center\": {},"
@@ -77,6 +83,7 @@ public class Initializer {
             );
 
             this.memoryManager.setStr("theme", "preset_dark"); // manage themes
+            this.memoryManager.setInt("scheduler_threads", 2);
             this.memoryManager.setBool("ran_once", true);
         }
 
@@ -124,7 +131,7 @@ public class Initializer {
         return this.a2wm;
     }
 
-    public ScheduledExecutorService getScheduler() {
+    public TaskScheduler getScheduler() {
         return this.scheduler;
     }
 
@@ -146,5 +153,9 @@ public class Initializer {
 
     public WindowIds getWindowIds() {
         return this.windowIds;
+    }
+
+    public TopBarSettings getTopBarSettings() {
+        return topBarSettings;
     }
 }

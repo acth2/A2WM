@@ -4,7 +4,7 @@ default topbar config:
 {
   "background_color": "0 0 0",
   "outline_color": "0 0 0",
-  "transparence": "25",
+  "transparence": "85",
   "left": {
     "0": "focused_window_title"
   },
@@ -28,9 +28,14 @@ if no config found:
   "background_color": "255 0 0",
   "outline_color": "0 0 0",
   "transparence": "0",
-  "left": {
-    "0": "text{/!\ THE CONFIG IS MESSED UP /!\}"
+  "left": {},
+  "center": {
+      "0": "text{/!\ THE CONFIG IS MESSED UP /!\$b}"
   },
-  "center": {},
   "right": {}
 }
+
+for text{} to make it bold or italic it needs to end with $b / $i
+
+text{bold text$b}
+text{italic text$i}

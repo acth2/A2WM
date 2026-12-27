@@ -42,17 +42,17 @@ public class Environment {
         }
 
         try {
-            x11Connection = new X11Connection();
+            this.x11Connection = new X11Connection();
         } catch (Exception e) {
             Logger.err("Environment error: cannot connect to X11");
             return false;
         }
 
-        X11WindowManagerDetector detector = new X11WindowManagerDetector(x11Connection);
+        X11WindowManagerDetector detector = new X11WindowManagerDetector(this.x11Connection);
         if (detector.isAnotherWindowManagerRunning()) {
             Logger.err("Environment error: another WM is running");
-            x11Connection.close();
-            x11Connection = null;
+            this.x11Connection.close();
+            this.x11Connection = null;
             return false;
         }
 
@@ -93,6 +93,6 @@ public class Environment {
 
 
     public X11Connection getX11Connection() {
-        return x11Connection;
+        return this.x11Connection;
     }
 }

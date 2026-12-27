@@ -1,17 +1,24 @@
 package fr.acth2.a2wm.setup;
 
 public class SyncManager {
+
     private volatile boolean hasStopped;
 
-    public SyncManager() {
-        this.hasStopped = false;
+    public synchronized boolean hasStopped() {
+        return hasStopped;
     }
 
-    public boolean hasStopped() {
-        return this.hasStopped;
-    }
-
-    public void setStopped(boolean hasStopped) {
+    public synchronized void setStopped(boolean hasStopped) {
         this.hasStopped = hasStopped;
+
+        if (hasStopped) {
+            notifyAll();
+        }
+    }
+
+    public synchronized void awaitShutdown() throws InterruptedException {
+        while (!hasStopped) {
+            wait();
+        }
     }
 }

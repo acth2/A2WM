@@ -8,11 +8,9 @@ public interface X11Selection extends Library {
 
     X11Selection INSTANCE = Native.load(
             "X11",
-            X11Selection.class
-    );
+            X11Selection.class);
 
     X11.Window XGetSelectionOwner(
             X11.Display display,
-            X11.Atom selection
-    );
+            X11.Atom selection);
 }

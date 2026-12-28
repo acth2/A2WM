@@ -230,97 +230,24 @@ public class TopBar extends A2Window {
         volumeLabel = label("VOL --%", order);
         Color defaultColor = volumeLabel.getForeground();
 
-        String value = "VOL --%";
-
-        try {
-            ProcessBuilder muteBuilder = new ProcessBuilder("pactl", "get-sink-mute", "@DEFAULT_SINK@");
-            muteBuilder.environment().put("LC_ALL", "C");
-
-            Process muteProcess = muteBuilder.start();
-            String mute = new String(muteProcess.getInputStream().readAllBytes());
-
-            if (mute.contains("yes")) {
-                value = "VOL mute";
-                changeLabelColor(volumeLabel, Color.DARK_GRAY);
-            } else {
-                ProcessBuilder volumeBuilder = new ProcessBuilder("pactl", "get-sink-volume", "@DEFAULT_SINK@");
-                volumeBuilder.environment().put("LC_ALL", "C");
-
-                Process volumeProcess = volumeBuilder.start();
-                String volume = new String(volumeProcess.getInputStream().readAllBytes());
-
-                Matcher matcher = Pattern.compile("(\\d+)%").matcher(volume);
-                if (matcher.find()) {
-                    int volumeNumber = Integer.parseInt(matcher.group(1));
-                    value = "VOL " + volumeNumber + "%";
-
-                    if (volumeNumber >= 100 && volumeNumber <= 150) {
-                        changeLabelColor(volumeLabel, Color.ORANGE);
-                    } else if (volumeNumber > 150) {
-                        changeLabelColor(volumeLabel, Color.RED);
-                    } else {
-                        changeLabelColor(volumeLabel, defaultColor);
-                    }
-                }
-            }
-        } catch (IOException ignored) {}
-
-        String result = value;
-        SwingUtilities.invokeLater(() -> volumeLabel.setText(result));
+        updateVolume(defaultColor);
 
         volumeLabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                if (volumeTask == null || !volumeTask.isAlive()) {
-                    volumeTask = taskScheduler.scheduleHeavy(() -> {
-                        while (!Thread.currentThread().isInterrupted()) {
-                            String value = "VOL --%";
+                if (volumeTask != null && volumeTask.isAlive()) return;
 
-                            try {
-                                ProcessBuilder muteBuilder = new ProcessBuilder("pactl", "get-sink-mute", "@DEFAULT_SINK@");
-                                muteBuilder.environment().put("LC_ALL", "C");
+                volumeTask = taskScheduler.scheduleHeavy(() -> {
+                    while (!Thread.currentThread().isInterrupted()) {
+                        updateVolume(defaultColor);
 
-                                Process muteProcess = muteBuilder.start();
-                                String mute = new String(muteProcess.getInputStream().readAllBytes());
-
-                                if (mute.contains("yes")) {
-                                    value = "VOL mute";
-                                    volumeLabel.setForeground(Color.DARK_GRAY);
-                                } else {
-                                    ProcessBuilder volumeBuilder = new ProcessBuilder("pactl", "get-sink-volume", "@DEFAULT_SINK@");
-                                    volumeBuilder.environment().put("LC_ALL", "C");
-
-                                    Process volumeProcess = volumeBuilder.start();
-                                    String volume = new String(volumeProcess.getInputStream().readAllBytes());
-
-                                    Matcher matcher = Pattern.compile("(\\d+)%").matcher(volume);
-                                    if (matcher.find()) {
-                                        int volumeNumber = Integer.parseInt(matcher.group(1));
-                                        value = "VOL " + volumeNumber + "%";
-
-                                        if (volumeNumber >= 75 && volumeNumber <= 150) {
-                                            changeLabelColor(volumeLabel, Color.ORANGE);
-                                        } else if (volumeNumber > 150) {
-                                            changeLabelColor(volumeLabel, Color.RED);
-                                        } else {
-                                            changeLabelColor(volumeLabel, defaultColor);
-                                        }
-                                    }
-                                }
-                            } catch (IOException ignored) {}
-                            if (Thread.currentThread().isInterrupted()) break;
-
-                            String result = value;
-                            SwingUtilities.invokeLater(() -> volumeLabel.setText(result));
-
-                            try {
-                                Thread.sleep(1000);
-                            } catch (InterruptedException ex) {
-                                Thread.currentThread().interrupt();
-                            }
+                        try {
+                            Thread.sleep(1000);
+                        } catch (InterruptedException ex) {
+                            Thread.currentThread().interrupt();
                         }
-                    });
-                }
+                    }
+                });
             }
 
             @Override
@@ -331,6 +258,36 @@ public class TopBar extends A2Window {
                 }
             }
         });
+    }
+
+    private static final Pattern PERCENT = Pattern.compile("(\\d+)%");
+    private void updateVolume(Color defaultColor) {
+        String value = "VOL --%";
+
+        try {
+            if (pactl("get-sink-mute").contains("yes")) {
+                value = "VOL mute";
+                changeLabelColor(volumeLabel, Color.DARK_GRAY);
+            } else {
+                Matcher matcher = PERCENT.matcher(pactl("get-sink-volume"));
+                if (matcher.find()) {
+                    int volume = Integer.parseInt(matcher.group(1));
+                    value = "VOL " + volume + "%";
+                    changeLabelColor(volumeLabel, volume > 150 ? Color.RED : volume >= 100 ? Color.ORANGE : defaultColor);
+                }
+            }
+        } catch (IOException ignored) {}
+
+        if (Thread.currentThread().isInterrupted()) return;
+
+        String result = value;
+        SwingUtilities.invokeLater(() -> volumeLabel.setText(result));
+    }
+
+    private String pactl(String command) throws IOException {
+        ProcessBuilder builder = new ProcessBuilder("pactl", command, "@DEFAULT_SINK@");
+        builder.environment().put("LC_ALL", "C");
+        return new String(builder.start().getInputStream().readAllBytes());
     }
 
     // tray
@@ -358,12 +315,6 @@ public class TopBar extends A2Window {
     private void changeLabelColor(A2Label target, Color color) {
         SwingUtilities.invokeLater(() -> {
             target.setForeground(color);
-        });
-    }
-
-    private void changeLabelText(A2Label target, String text) {
-        SwingUtilities.invokeLater(() -> {
-            target.setText(text);
         });
     }
 }

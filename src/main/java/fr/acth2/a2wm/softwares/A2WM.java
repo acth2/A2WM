@@ -7,29 +7,33 @@ import fr.acth2.a2wm.softwares.topbar.TopBar;
 import fr.acth2.a2wm.x11.Flag;
 import fr.acth2.a2wm.x11.X11Connection;
 
+import javax.swing.*;
+
 public class A2WM {
     private final boolean loadUi;
     private final Initializer initializer;
 
-    private final TopBar topBar;
-    // ...
+    private TopBar topBar;
 
     public A2WM(Initializer initializer) {
         this.initializer = initializer;
         this.loadUi = !this.initializer.getEnvironment().isHeadless();
-
-        this.topBar = new TopBar(initializer.getScheduler(), initializer.getTopBarSettings());
     }
 
     public void launch() {
-        SmartLogger.log("Launching a2wm");
+        SmartLogger.log("launching ui components");
 
         if (loadUi) {
-            this.topBar.setVisible(true);
-            // ...
+            SwingUtilities.invokeLater(() -> {
+                this.topBar = new TopBar(initializer.getScheduler(), initializer.getTopBarSettings());
 
-            this.populateIds();
-            this.assignAttributes();
+
+                this.topBar.setVisible(true);
+
+
+                this.populateIds();
+                this.assignAttributes();
+            });
         }
     }
 

@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 
-// order of initializations counts
 public class Initializer {
     private A2WM a2wm;
     private TaskScheduler scheduler;
@@ -35,7 +34,6 @@ public class Initializer {
         this.environment = new Environment();
         if (!environment.check()) A2Utils.stopProgram(1);
 
-        // setting up arguments variables with environment
         if (A2Utils.getProgramArguments().hasArg("debug")) environment.setDebug();
         if (A2Utils.getProgramArguments().hasArg("silent")) environment.setSilent();
         if (A2Utils.getProgramArguments().hasArg("headless")) environment.setHeadless();
@@ -51,11 +49,9 @@ public class Initializer {
         this.scheduler  = new TaskScheduler(this.memoryManager.getInt("scheduler_threads", 2), this.getSyncManager());
         this.topBarSettings = new TopBarSettings();
 
-        // set default configuration
-        if (this.memoryManager.getBool("ran_once")) {
+        if (!this.memoryManager.getBool("ran_once")) {
             SmartLogger.log("running the first boot procedure");
 
-            //topbar
             this.memoryManager.setBool("topbar_enabled", true);
             this.memoryManager.setInt("topbar_padding", 4);
             this.memoryManager.setInt("topbar_height", 24);

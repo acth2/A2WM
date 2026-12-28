@@ -1,7 +1,8 @@
 package fr.acth2.a2wm.x11;
 
 public enum Flag {
-    TOPBAR("_A2WM_TOPBAR");
+    TOPBAR("_A2WM_TOPBAR"),
+    NOTIFICATION("_A2WM_NOTIFICATION");
 
     private final String atomName;
 

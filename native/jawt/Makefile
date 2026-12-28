@@ -1,6 +1,6 @@
 JAVA_HOME ?= $(shell dirname $$(dirname $$(readlink -f $$(which javac))))
 
-PREFIX ?= /usr/local
+PREFIX ?= /usr
 LIBDIR = $(PREFIX)/lib
 
 CC = gcc
@@ -18,7 +18,7 @@ all:
 
 install: all
 	install -d $(DESTDIR)$(LIBDIR)
-	install -m 755 $(TARGET) $(DESTDIR)$(LIBDIR)/$(TARGET)
+	ln -sfn $(abspath $(TARGET)) $(DESTDIR)$(LIBDIR)/$(TARGET)
 	ldconfig
 
 uninstall:

@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 JNIEXPORT jlong JNICALL
-Java_JAWTBridge_getWindowId(
+Java_fr_acth2_a2wm_x11_JAWTBridge_getWindowId(
     JNIEnv *env,
     jobject self,
     jobject component) {

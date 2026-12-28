@@ -1,7 +1,6 @@
 package fr.acth2.a2wm.x11;
 
 import com.sun.jna.NativeLong;
-import com.sun.jna.Pointer;
 import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.ptr.NativeLongByReference;
 import com.sun.jna.ptr.PointerByReference;
@@ -11,12 +10,10 @@ public class X11WindowManagerDetector {
 
     private final X11 x11;
     private final X11.Display display;
-    private final X11Selection selection;
 
     public X11WindowManagerDetector(X11Connection connection) {
         this.x11 = connection.getX11();
         this.display = connection.getDisplay();
-        this.selection = X11Selection.INSTANCE;
     }
 
     public boolean isAnotherWindowManagerRunning() {
@@ -27,7 +24,7 @@ public class X11WindowManagerDetector {
                 "WM_S" + screen,
                 false
         );
-        X11.Window wmSelectionOwner = selection.XGetSelectionOwner(display, wmSelection);
+        X11.Window wmSelectionOwner = X11Extension.INSTANCE.XGetSelectionOwner(display, wmSelection);
 
         if (wmSelectionOwner != null && wmSelectionOwner.longValue() != 0) {
             return true;

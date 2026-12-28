@@ -15,15 +15,20 @@ public class X11Connection implements AutoCloseable {
     public X11Connection() {
         this.x11 = X11.INSTANCE;
 
+        if (X11Extension.INSTANCE.XInitThreads() == 0) {
+            SmartLogger.warn("XInitThreads() failed");
+        }
+
         display = this.x11.XOpenDisplay(null);
 
         if (display == null) {
             throw new IllegalStateException("Unable to connect to X11. Check DISPLAY.");
         }
-
         this.jawtBridge = new JAWTBridge();
+
         SmartLogger.log("connected to x11", true);
     }
+
     public long getWindowId(Component component) {
         if (component == null) {
             throw new IllegalArgumentException("Component cannot be null.");
@@ -55,13 +60,5 @@ public class X11Connection implements AutoCloseable {
 
     public X11.Display getDisplay() {
         return this.display;
-    }
-
-    public boolean isConnected() {
-        return this.display != null;
-    }
-
-    public JAWTBridge getJawtBridge() {
-        return this.jawtBridge;
     }
 }

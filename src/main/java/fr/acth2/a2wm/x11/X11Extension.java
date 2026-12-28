@@ -4,11 +4,13 @@ import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.platform.unix.X11;
 
-public interface X11Selection extends Library {
+public interface X11Extension extends Library {
 
-    X11Selection INSTANCE = Native.load(
+    X11Extension INSTANCE = Native.load(
             "X11",
-            X11Selection.class);
+            X11Extension.class);
+
+    int XInitThreads();
 
     X11.Window XGetSelectionOwner(
             X11.Display display,

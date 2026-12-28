@@ -1,11 +1,11 @@
 package fr.acth2.a2wm.setup;
 
+import com.sun.jna.NativeLong;
 import com.sun.jna.platform.unix.X11;
 import fr.acth2.a2util.logging.Logger;
 import fr.acth2.a2wm.x11.X11Connection;
-import fr.acth2.a2wm.x11.X11WindowManagerDetector;
 
-import java.awt.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class Environment {
     private boolean isHeadless;
@@ -14,14 +14,15 @@ public class Environment {
     private boolean isSkiprc;
     private X11Connection x11Connection;
 
-    public Environment() {
+    public Environment(X11Connection x11Connection) {
+        this.x11Connection = x11Connection;
         this.isHeadless = false;
         this.isSilent = false;
         this.isDebug = false;
         this.isSkiprc = false;
     }
 
-    public boolean check() throws Exception {
+    public boolean setup() throws Exception {
         String displayEnv = System.getenv("DISPLAY");
         String waylandEnv = System.getenv("WAYLAND_DISPLAY");
 
@@ -41,21 +42,23 @@ public class Environment {
             return false;
         }
 
-        try {
-            this.x11Connection = new X11Connection();
-        } catch (Exception e) {
-            Logger.err("Environment error: cannot connect to X11");
+        AtomicBoolean denied = new AtomicBoolean(false);
+        X11.XErrorHandler startupHandler = (d, e) -> {
+            denied.set(true);
+            return 0;
+        };
+
+        this.x11Connection.getX11().XSetErrorHandler(startupHandler);
+        this.x11Connection.getX11().XSelectInput(this.x11Connection.getDisplay(), this.x11Connection.getRootWindow(),
+                                                 new NativeLong(X11.SubstructureRedirectMask | X11.SubstructureNotifyMask));
+        this.x11Connection.getX11().XSync(this.x11Connection.getDisplay(), false);
+
+        if (denied.get()) {
+            Logger.err("Environment error: another wm is running");
             return false;
         }
 
-        X11WindowManagerDetector detector = new X11WindowManagerDetector(this.x11Connection);
-        if (detector.isAnotherWindowManagerRunning()) {
-            Logger.err("Environment error: another WM is running");
-            this.x11Connection.close();
-            this.x11Connection = null;
-            return false;
-        }
-
+        this.x11Connection.setErrorHandler();
         return true;
     }
 

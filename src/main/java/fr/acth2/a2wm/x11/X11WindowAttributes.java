@@ -10,23 +10,21 @@ import com.sun.jna.platform.unix.X11;
 
 public class X11WindowAttributes {
 
-    private final X11 x11;
-    private final X11.Display display;
+    private final X11Connection x11Connection;
 
-    public X11WindowAttributes(X11Connection connection) {
-        this.x11 = connection.getX11();
-        this.display = connection.getDisplay();
+    public X11WindowAttributes(X11Connection x11Connection) {
+        this.x11Connection = x11Connection;
     }
 
     public void addFlag(long windowId, Flag flag) {
         X11.Window window = new X11.Window(windowId);
-        X11.Atom property = this.x11.XInternAtom(display, flag.getAtomName(), false);
+        X11.Atom property = this.x11Connection.getX11Utilities().atom(flag.getAtomName());
 
         Memory data = new Memory(1);
         data.setByte(0, (byte) 0);
 
-        this.x11.XChangeProperty(
-                this.display,
+        this.x11Connection.getX11().XChangeProperty(
+                this.x11Connection.getDisplay(),
                 window,
                 property,
                 X11.XA_STRING,
@@ -35,12 +33,12 @@ public class X11WindowAttributes {
                 data,
                 0);
 
-        this.x11.XFlush(display);
+        this.x11Connection.getX11().XFlush(this.x11Connection.getDisplay());
     }
 
     public boolean hasFlag(long windowId, Flag flag) {
         X11.Window window = new X11.Window(windowId);
-        X11.Atom property = this.x11.XInternAtom(display, flag.getAtomName(), false);
+        X11.Atom property = this.x11Connection.getX11Utilities().atom(flag.getAtomName());
 
         X11.AtomByReference actualType = new X11.AtomByReference();
         IntByReference actualFormat = new IntByReference();
@@ -48,8 +46,8 @@ public class X11WindowAttributes {
         NativeLongByReference bytesAfter = new NativeLongByReference();
         PointerByReference data = new PointerByReference();
 
-        int status = this.x11.XGetWindowProperty(
-                display,
+        int status = this.x11Connection.getX11().XGetWindowProperty(
+                this.x11Connection.getDisplay(),
                 window,
                 property,
                 new NativeLong(0),
@@ -69,18 +67,17 @@ public class X11WindowAttributes {
             return status == 0 && actualType.getValue() != null && actualType.getValue().longValue() != 0;
         } finally {
             if (pointer != null) {
-                this.x11.XFree(pointer);
+                this.x11Connection.getX11().XFree(pointer);
             }
         }
     }
 
     public void removeFlag(long windowId, Flag flag) {
-        this.x11.XDeleteProperty(
-                this.display,
+        this.x11Connection.getX11().XDeleteProperty(
+                this.x11Connection.getDisplay(),
                 new X11.Window(windowId),
-                this.x11.XInternAtom(this.display, flag.getAtomName(), false)
-        );
+                this.x11Connection.getX11Utilities().atom(flag.getAtomName()));
 
-        this.x11.XFlush(this.display);
+        this.x11Connection.getX11().XFlush(this.x11Connection.getDisplay());
     }
 }

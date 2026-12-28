@@ -2,20 +2,18 @@ package fr.acth2.a2wm.softwares;
 
 import fr.acth2.a2wm.logger.SmartLogger;
 import fr.acth2.a2wm.setup.Initializer;
-import fr.acth2.a2wm.softwares.database.WindowIds;
 import fr.acth2.a2wm.softwares.topbar.TopBar;
 import fr.acth2.a2wm.x11.Flag;
-import fr.acth2.a2wm.x11.X11Connection;
 
 import javax.swing.*;
 
-public class A2WM {
+public class A2DE {
     private final boolean loadUi;
     private final Initializer initializer;
 
     private TopBar topBar;
 
-    public A2WM(Initializer initializer) {
+    public A2DE(Initializer initializer) {
         this.initializer = initializer;
         this.loadUi = !this.initializer.getEnvironment().isHeadless();
     }

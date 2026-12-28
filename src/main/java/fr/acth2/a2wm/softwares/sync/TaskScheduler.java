@@ -67,8 +67,6 @@ public class TaskScheduler {
                 heavyThreads.remove(Thread.currentThread());
             }
         }, "A2WM-HeavyTask");
-
-        thread.setDaemon(true);
         heavyThreads.add(thread);
 
         if (stopped.get()) {

@@ -4,22 +4,23 @@ import fr.acth2.a2util.A2Utils;
 import fr.acth2.a2util.memory.MemoryManager;
 import fr.acth2.a2wm.Constants;
 import fr.acth2.a2wm.logger.SmartLogger;
-import fr.acth2.a2wm.softwares.A2WM;
+import fr.acth2.a2wm.softwares.A2DE;
 import fr.acth2.a2wm.softwares.database.WindowIds;
 import fr.acth2.a2wm.softwares.sync.TaskScheduler;
 import fr.acth2.a2wm.softwares.topbar.TopBarSettings;
 import fr.acth2.a2wm.x11.X11Connection;
 import fr.acth2.a2wm.x11.X11WindowAttributes;
+import fr.acth2.a2wm.x11.wm.A2WM;
 
 import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 
 public class Initializer {
+    private A2DE a2de;
     private A2WM a2wm;
+
     private TaskScheduler scheduler;
     private SyncManager syncManager;
     private Environment environment;
@@ -30,9 +31,10 @@ public class Initializer {
 
     private TopBarSettings topBarSettings;
 
-    public Initializer() throws Exception {
-        this.environment = new Environment();
-        //if (!environment.check()) A2Utils.stopProgram(1);
+    public Initializer(X11Connection x11Connection) throws Exception {
+        this.x11Connection = x11Connection;
+        this.environment = new Environment(x11Connection);
+        if (!environment.setup()) A2Utils.stopProgram(1);
 
         if (A2Utils.getProgramArguments().hasArg("debug")) environment.setDebug();
         if (A2Utils.getProgramArguments().hasArg("silent")) environment.setSilent();
@@ -40,14 +42,21 @@ public class Initializer {
         if (A2Utils.getProgramArguments().hasArg("skiprc")) environment.setSkiprc();
     }
 
+    private void wmInit() {
+        this.a2wm = new A2WM(this.x11Connection, this.scheduler);
+
+        this.a2wm.populateRoot();
+        this.a2wm.run();
+    }
+
     public void preInit() throws Exception {
         this.memoryManager = A2Utils.getMemoryManager();
-        //this.x11Connection = environment.getX11Connection();
-        this.x11Connection = new X11Connection();
         this.x11WindowAttributes = new X11WindowAttributes(x11Connection);
         this.windowIds = new WindowIds();
         this.syncManager = new SyncManager();
         this.scheduler  = new TaskScheduler(this.memoryManager.getInt("scheduler_threads", 2), this.getSyncManager());
+
+        this.wmInit();
 
         if (!this.memoryManager.getBool("ran_once")) {
             SmartLogger.log("running the first boot procedure");
@@ -98,11 +107,11 @@ public class Initializer {
 
         this.topBarSettings = new TopBarSettings(this);
 
-        this.a2wm = new A2WM(this);
+        this.a2de = new A2DE(this);
     }
 
     public void postInit() throws Exception {
-        this.a2wm.launch();
+        this.a2de.launch();
         SmartLogger.log("everything is ready, running commands in a2wmrc file");
 
         if (!this.environment.isSkiprc()) {
@@ -123,6 +132,10 @@ public class Initializer {
                 processes.forEach(Process::destroy);
             }));
         } else SmartLogger.log("skiprc argument is used so a2wmrc's commands are not going to be called");
+    }
+
+    public A2DE getA2de() {
+        return this.a2de;
     }
 
     public A2WM getA2wm() {

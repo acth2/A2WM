@@ -1,5 +1,6 @@
 import com.sun.jna.platform.unix.X11;
 import fr.acth2.a2util.A2Utils;
+import fr.acth2.a2util.logging.Logger;
 import fr.acth2.a2util.themes.Theme;
 import fr.acth2.a2wm.setup.Initializer;
 import fr.acth2.a2wm.softwares.topbar.TopBar;
@@ -10,7 +11,16 @@ import javax.swing.*;
 import java.awt.*;
 
 public class TopbarTest {
+    private static X11Connection x11Connection;
+
     public static void main(String[] args) throws Exception {
+        try {
+            x11Connection = new X11Connection();
+        } catch (Exception e) {
+            Logger.err("Environment error: cannot connect to X11");
+            System.exit(1);
+        }
+
         A2Utils.setup("a2wm", args, Theme.DARK);
 
         A2Utils.getMemoryManager().setInt("topbar_outline", 2);
@@ -35,7 +45,7 @@ public class TopbarTest {
                         + "}"
         );
 
-        Initializer initializer = new Initializer();
+        Initializer initializer = new Initializer(x11Connection);
         initializer.preInit();
         initializer.init();
 

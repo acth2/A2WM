@@ -9,6 +9,8 @@ import fr.acth2.a2wm.x11.X11Connection;
 import fr.acth2.a2wm.x11.X11Extension;
 
 public class FocusTest {
+
+    @Deprecated
     public static void main(String[] args) throws Exception {
         A2Utils.setup("a2wm", args);
         X11Connection x11Connection = new X11Connection();

@@ -1,7 +1,10 @@
+import com.sun.jna.platform.unix.X11;
 import fr.acth2.a2util.A2Utils;
 import fr.acth2.a2util.themes.Theme;
 import fr.acth2.a2wm.setup.Initializer;
 import fr.acth2.a2wm.softwares.topbar.TopBar;
+import fr.acth2.a2wm.x11.X11Connection;
+import fr.acth2.a2wm.x11.X11Extension;
 
 import javax.swing.*;
 import java.awt.*;
@@ -37,7 +40,6 @@ public class TopbarTest {
         initializer.init();
 
         TopBar topBar = new TopBar(initializer.getScheduler(), initializer.getTopBarSettings());
-
         topBar.setVisible(true);
     }
 }

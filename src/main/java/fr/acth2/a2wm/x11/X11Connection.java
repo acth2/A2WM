@@ -1,7 +1,11 @@
 
 package fr.acth2.a2wm.x11;
 
+import com.sun.jna.NativeLong;
 import com.sun.jna.platform.unix.X11;
+import com.sun.jna.ptr.IntByReference;
+import com.sun.jna.ptr.NativeLongByReference;
+import com.sun.jna.ptr.PointerByReference;
 import fr.acth2.a2wm.logger.SmartLogger;
 
 import java.awt.Component;
@@ -24,6 +28,7 @@ public class X11Connection implements AutoCloseable {
         if (display == null) {
             throw new IllegalStateException("Unable to connect to X11. Check DISPLAY.");
         }
+
         this.jawtBridge = new JAWTBridge();
 
         SmartLogger.log("connected to x11", true);
@@ -44,6 +49,32 @@ public class X11Connection implements AutoCloseable {
         }
 
         return windowId;
+    }
+
+    public String getFocusedWindowName() {
+        NativeLongByReference focusedWindowId = new NativeLongByReference();
+        IntByReference revertToReturn = new IntByReference();
+
+        X11Extension.INSTANCE.XGetInputFocus(this.getDisplay(), focusedWindowId, revertToReturn);
+        X11.Window focusedWindow = new X11.Window(focusedWindowId.getValue().longValue());
+
+        PointerByReference prop_return = new PointerByReference();
+        this.getX11().XGetWindowProperty(
+                this.getDisplay(),
+                focusedWindow,
+                this.getX11().XInternAtom(this.getDisplay(), "_NET_WM_NAME", false),
+                new NativeLong(0),
+                new NativeLong(1024),
+                false,
+                this.getX11().XInternAtom(this.getDisplay(), "UTF8_STRING", false),
+                new X11.AtomByReference(),
+                new IntByReference(),
+                new NativeLongByReference(),
+                new NativeLongByReference(),
+                prop_return
+        );
+
+        return prop_return.getValue().getString(0, "UTF-8");
     }
 
     @Override

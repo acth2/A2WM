@@ -7,6 +7,7 @@ import fr.acth2.a2util.window.A2Window;
 import fr.acth2.a2util.window.Window;
 import fr.acth2.a2util.window.WindowType;
 import fr.acth2.a2wm.Constants;
+import fr.acth2.a2wm.logger.SmartLogger;
 import fr.acth2.a2wm.softwares.sync.TaskScheduler;
 
 import javax.swing.*;
@@ -164,13 +165,27 @@ public class TopBar extends A2Window {
                 case "tray" -> tray(i);
                 case "date", "data" -> date(i);
                 case "time" -> time(i);
+                case "focused_window_title" -> focused_window_name(i);
                 case "-" -> {
                     int count = target.getComponentCount();
                     if (count == 0 || !((A2Label) target.getComponent(count - 1)).getText().equals("|")) separator(i);
                 }
-                default -> {}
+                default -> {
+                    if (entry.isEmpty()) return;
+                    SmartLogger.warn(entry + " on the topbar configuration is non-existant");
+                }
             }
         }
+    }
+
+    private void focused_window_name(int order){
+        A2Label label = label(this.topBarSettings.getInitializer().getX11Connection().getFocusedWindowName(), order);
+
+        taskScheduler.schedule(() -> {
+            SwingUtilities.invokeLater(() -> {
+                label.setText(this.topBarSettings.getInitializer().getX11Connection().getFocusedWindowName());
+            });
+        }, 500, TimeUnit.MILLISECONDS);
     }
 
     private A2Label label(String text, int order) {

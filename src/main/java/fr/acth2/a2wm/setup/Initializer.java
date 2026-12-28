@@ -32,7 +32,7 @@ public class Initializer {
 
     public Initializer() throws Exception {
         this.environment = new Environment();
-        if (!environment.check()) A2Utils.stopProgram(1);
+        //if (!environment.check()) A2Utils.stopProgram(1);
 
         if (A2Utils.getProgramArguments().hasArg("debug")) environment.setDebug();
         if (A2Utils.getProgramArguments().hasArg("silent")) environment.setSilent();
@@ -42,7 +42,8 @@ public class Initializer {
 
     public void preInit() throws Exception {
         this.memoryManager = A2Utils.getMemoryManager();
-        this.x11Connection = environment.getX11Connection();
+        //this.x11Connection = environment.getX11Connection();
+        this.x11Connection = new X11Connection();
         this.x11WindowAttributes = new X11WindowAttributes(x11Connection);
         this.windowIds = new WindowIds();
         this.syncManager = new SyncManager();
@@ -95,7 +96,7 @@ public class Initializer {
             this.syncManager.setStopped(true);
         }));
 
-        this.topBarSettings = new TopBarSettings();
+        this.topBarSettings = new TopBarSettings(this);
 
         this.a2wm = new A2WM(this);
     }

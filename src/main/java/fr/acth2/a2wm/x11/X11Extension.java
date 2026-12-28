@@ -2,7 +2,10 @@ package fr.acth2.a2wm.x11;
 
 import com.sun.jna.Library;
 import com.sun.jna.Native;
+import com.sun.jna.NativeLong;
 import com.sun.jna.platform.unix.X11;
+import com.sun.jna.ptr.IntByReference;
+import com.sun.jna.ptr.NativeLongByReference;
 
 public interface X11Extension extends Library {
 
@@ -15,4 +18,7 @@ public interface X11Extension extends Library {
     X11.Window XGetSelectionOwner(
             X11.Display display,
             X11.Atom selection);
+
+    int XSetInputFocus(X11.Display display, NativeLong focus, int revert_to, NativeLong time);
+    int XGetInputFocus(X11.Display display, NativeLongByReference focus_return, IntByReference revert_to_return);
 }

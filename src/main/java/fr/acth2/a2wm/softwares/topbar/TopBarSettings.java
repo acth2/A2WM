@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.stream.MalformedJsonException;
 import fr.acth2.a2util.A2Utils;
+import fr.acth2.a2wm.setup.Initializer;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -23,7 +24,11 @@ public class TopBarSettings {
     private final List<String> center;
     private final List<String> right;
 
-    public TopBarSettings() {
+    private Initializer initializer;
+
+    public TopBarSettings(Initializer initializer) {
+        this.initializer = initializer;
+
         try {
             this.settings = JsonParser.parseString(A2Utils.getMemoryManager().getStr("topbar_content")).getAsJsonObject();
         } catch (Exception exception) {
@@ -90,14 +95,18 @@ public class TopBarSettings {
     }
 
     public int getBarHeight() {
-        return barHeight;
+        return this.barHeight;
     }
 
     public int getPadding() {
-        return padding;
+        return this.padding;
     }
 
     public JsonObject getSettings() {
         return this.settings;
+    }
+
+    public Initializer getInitializer() {
+        return this.initializer;
     }
 }

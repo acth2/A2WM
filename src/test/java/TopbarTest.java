@@ -10,10 +10,11 @@ public class TopbarTest {
     public static void main(String[] args) throws Exception {
         A2Utils.setup("a2wm", args, Theme.DARK);
 
+        A2Utils.getMemoryManager().setInt("topbar_outline", 2);
         A2Utils.getMemoryManager().setStr("topbar_content",
                 "{"
                         + "\"background_color\":\"# # #\","
-                        + "\"outline_color\":\"# # #\","
+                        + "\"outline_color\":\"0 0 0\","
                         + "\"transparence\":\"85\","
                         + "\"left\":{\"0\":\"focused_window_title\"},"
                         + "\"center\": {},"
@@ -24,16 +25,16 @@ public class TopbarTest {
                         + "\"3\":\"tray\","
                         + "\"4\":\"-\","
                         + "\"5\":\"cpu%max\","
-                        + "\"6\":\"-\","
-                        + "\"7\":\"ram%max\","
-                        + "\"8\":\"-\","
-                        + "\"9\":\"volume\""
+                        + "\"6\":\"ram%max\","
+                        + "\"7\":\"volume\","
+                        + "\"8\": \"-\""
                         + "}"
                         + "}"
         );
 
         Initializer initializer = new Initializer();
         initializer.preInit();
+        initializer.init();
 
         TopBar topBar = new TopBar(initializer.getScheduler(), initializer.getTopBarSettings());
 

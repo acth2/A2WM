@@ -13,12 +13,14 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.geom.Area;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -35,6 +37,8 @@ public class TopBar extends A2Window {
     private JPanel target;
     private TopBarSettings topBarSettings;
 
+    private final List<A2Label> separators = new ArrayList<>();
+
     public TopBar(TaskScheduler taskScheduler, TopBarSettings topBarSettings) {
         this.taskScheduler = taskScheduler;
         this.topBarSettings = topBarSettings;
@@ -42,7 +46,8 @@ public class TopBar extends A2Window {
         this.setUndecorated(true);
         this.setResizable(false);
 
-        this.setBounds((this.topBarSettings.getPadding() * 2), this.topBarSettings.getPadding(), Constants.SCREEN.width - (this.topBarSettings.getPadding() * 4), this.topBarSettings.getBarHeight());
+        int thickness = topBarSettings.getOutline_color() == null ? 0 : A2Utils.getMemoryManager().getInt("topbar_outline", 3);
+        this.setBounds(topBarSettings.getPadding() * 2 - thickness, topBarSettings.getPadding() - thickness, Constants.SCREEN.width - topBarSettings.getPadding() * 4 + thickness * 2, topBarSettings.getBarHeight() + thickness * 2);
 
         JPanel leftPanel = section();
         JPanel centerPanel = section();
@@ -53,9 +58,34 @@ public class TopBar extends A2Window {
         JPanel panel = new JPanel(null) {
             @Override
             public void doLayout() {
-                leftPanel.setBounds(this.getInsets().left, this.getInsets().top, leftPanel.getPreferredSize().width, this.getHeight() - this.getInsets().top - this.getInsets().bottom);
-                centerPanel.setBounds((getWidth() - centerPanel.getPreferredSize().width) / 2, this.getInsets().top, centerPanel.getPreferredSize().width, this.getHeight() - this.getInsets().top - this.getInsets().bottom);
-                rightPanel.setBounds(getWidth() - this.getInsets().right - rightPanel.getPreferredSize().width, this.getInsets().top, rightPanel.getPreferredSize().width, this.getHeight() - this.getInsets().top - this.getInsets().bottom);
+                Insets insets = getInsets();
+                int height = getHeight() - insets.top - insets.bottom;
+
+                leftPanel.setBounds(insets.left, insets.top, leftPanel.getPreferredSize().width, height);
+                centerPanel.setBounds((getWidth() - centerPanel.getPreferredSize().width) / 2, insets.top, centerPanel.getPreferredSize().width, height);
+                rightPanel.setBounds(getWidth() - insets.right - rightPanel.getPreferredSize().width, insets.top, rightPanel.getPreferredSize().width, height);
+
+                leftPanel.doLayout();
+                centerPanel.doLayout();
+                rightPanel.doLayout();
+
+                Area shape = new Area(new Rectangle(getWidth(), getHeight()));
+                JPanel[] sections = {leftPanel, centerPanel, rightPanel};
+                List<List<String>> entries = List.of(topBarSettings.getLeft(), topBarSettings.getCenter(), topBarSettings.getRight());
+
+                for (int i = 0; i < sections.length; i++) {
+                    GridBagLayout layout = (GridBagLayout) sections[i].getLayout();
+
+                    for (Component component : sections[i].getComponents()) {
+                        if (!entries.get(i).get(layout.getConstraints(component).gridx).trim().equals("-")) continue;
+
+                        Point point = SwingUtilities.convertPoint(sections[i], component.getLocation(), this);
+                        shape.subtract(new Area(new Rectangle(point.x - 6 + thickness, 0, component.getWidth() + 12 - thickness * 2, getHeight())));
+                    }
+                }
+
+                TopBar.this.setShape(shape);
+                repaint();
             }
 
             @Override
@@ -65,6 +95,18 @@ public class TopBar extends A2Window {
                     g.setColor(topBarSettings.getBackground_color());
                     g.fillRect(0, 0, getWidth(), getHeight());
                 }
+            }
+
+            @Override
+            protected void paintChildren(Graphics g) {
+                super.paintChildren(g);
+                if (topBarSettings.getOutline_color() == null || TopBar.this.getShape() == null) return;
+
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setColor(topBarSettings.getOutline_color());
+                g2.setStroke(new BasicStroke(thickness * 2));
+                g2.draw(TopBar.this.getShape());
+                g2.dispose();
             }
         };
         panel.setOpaque(false);
@@ -122,7 +164,10 @@ public class TopBar extends A2Window {
                 case "tray" -> tray(i);
                 case "date", "data" -> date(i);
                 case "time" -> time(i);
-                case "-" -> separator(i);
+                case "-" -> {
+                    int count = target.getComponentCount();
+                    if (count == 0 || !((A2Label) target.getComponent(count - 1)).getText().equals("|")) separator(i);
+                }
                 default -> {}
             }
         }
@@ -148,6 +193,20 @@ public class TopBar extends A2Window {
         constraints.gridx = order;
         constraints.gridy = 0;
         constraints.insets = new Insets(0, 6, 0, 6);
+        target.add(label, constraints);
+
+        return label;
+    }
+
+    private A2Label separator(String text, int order) {
+        A2Label label = new A2Label(text);
+        label.setTextSize(14);
+
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = order;
+        constraints.gridy = 0;
+        constraints.insets = new Insets(0, 6, 0, 6);
+
         target.add(label, constraints);
 
         return label;
@@ -306,10 +365,12 @@ public class TopBar extends A2Window {
         A2Label label = label("", order);
         taskScheduler.schedule(() -> SwingUtilities.invokeLater(() -> label.setText(LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm")))), 1, TimeUnit.SECONDS);
     }
+
     // -
     private void separator(int order) {
-        A2Label label = label("|", order);
-        if (topBarSettings.getOutline_color() != null) label.setForeground(topBarSettings.getOutline_color());
+        SwingUtilities.invokeLater(() -> {
+            separators.add(separator("|", order));
+        });
     }
 
     private void changeLabelColor(A2Label target, Color color) {

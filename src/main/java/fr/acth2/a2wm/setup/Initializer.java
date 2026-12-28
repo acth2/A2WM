@@ -47,7 +47,6 @@ public class Initializer {
         this.windowIds = new WindowIds();
         this.syncManager = new SyncManager();
         this.scheduler  = new TaskScheduler(this.memoryManager.getInt("scheduler_threads", 2), this.getSyncManager());
-        this.topBarSettings = new TopBarSettings();
 
         if (!this.memoryManager.getBool("ran_once")) {
             SmartLogger.log("running the first boot procedure");
@@ -55,7 +54,7 @@ public class Initializer {
             this.memoryManager.setBool("topbar_enabled", true);
             this.memoryManager.setInt("topbar_padding", 4);
             this.memoryManager.setInt("topbar_height", 24);
-            this.memoryManager.setInt("topbar_outline", 1);
+            this.memoryManager.setInt("topbar_outline", 2);
             this.memoryManager.setStr("topbar_content",
                     "{"
                             + "\"background_color\":\"# # #\","
@@ -95,6 +94,8 @@ public class Initializer {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             this.syncManager.setStopped(true);
         }));
+
+        this.topBarSettings = new TopBarSettings();
 
         this.a2wm = new A2WM(this);
     }

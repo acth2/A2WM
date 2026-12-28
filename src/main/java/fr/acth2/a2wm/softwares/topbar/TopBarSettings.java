@@ -2,6 +2,7 @@ package fr.acth2.a2wm.softwares.topbar;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.stream.MalformedJsonException;
 import fr.acth2.a2util.A2Utils;
 
 import java.awt.*;
@@ -25,7 +26,7 @@ public class TopBarSettings {
     public TopBarSettings() {
         try {
             this.settings = JsonParser.parseString(A2Utils.getMemoryManager().getStr("topbar_content")).getAsJsonObject();
-        } catch (IllegalStateException exception) {
+        } catch (Exception exception) {
             this.settings = JsonParser.parseString("{\"background_color\": \"255 0 0\",\"outline_color\": \"0 0 0\",\"transparence\": \"255\",\"left\": {},\"center\": {\"0\": \"text{/!\\\\ THE CONFIG IS MESSED UP /!\\\\$b}\"},\"right\": {}}").getAsJsonObject();
         }
 

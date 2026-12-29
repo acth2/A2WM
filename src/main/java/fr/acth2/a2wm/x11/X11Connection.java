@@ -63,29 +63,7 @@ public class X11Connection implements AutoCloseable {
 
     // todo: replace it with a new system that get _net_active_window. need to make the wm logic first...
     public String getFocusedWindowName() {
-        NativeLongByReference focusedWindowId = new NativeLongByReference();
-        IntByReference revertToReturn = new IntByReference();
-
-        X11Extension.INSTANCE.XGetInputFocus(this.getDisplay(), focusedWindowId, revertToReturn);
-        X11.Window focusedWindow = new X11.Window(focusedWindowId.getValue().longValue());
-
-        PointerByReference prop_return = new PointerByReference();
-        this.getX11().XGetWindowProperty(
-                this.getDisplay(),
-                focusedWindow,
-                this.getX11Utilities().atom(Flag.WM_NAME.getAtomName()),
-                new NativeLong(0),
-                new NativeLong(1024),
-                false,
-                this.getX11Utilities().atom(Flag.UTF8.getAtomName()),
-                new X11.AtomByReference(),
-                new IntByReference(),
-                new NativeLongByReference(),
-                new NativeLongByReference(),
-                prop_return
-        );
-
-        return prop_return.getValue().getString(0, "UTF-8");
+        return "i made errors so now i am that.";
     }
 
     @Override

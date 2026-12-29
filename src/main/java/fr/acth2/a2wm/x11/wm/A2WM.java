@@ -7,6 +7,7 @@ import fr.acth2.a2wm.x11.X11Connection;
 import fr.acth2.a2wm.x11.X11Extension;
 
 import java.awt.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class A2WM {
     private X11Connection x11Connection;
@@ -28,6 +29,7 @@ public class A2WM {
         this.x11Connection.getX11Utilities().setActiveWindow(null);
 
         while (!Thread.currentThread().isInterrupted()) {
+            boolean flush = false;
             this.x11Connection.getX11().XNextEvent(this.x11Connection.getDisplay(), event);
 
             switch (event.type) {
@@ -37,10 +39,14 @@ public class A2WM {
                     X11Extension.INSTANCE.XSetInputFocus(this.x11Connection.getDisplay(), map.window, 1, new NativeLong(0));
                     active = map.window;
                     this.x11Connection.getX11Utilities().setActiveWindow(active);
+
+                    flush = true;
                 }
                 case X11.ConfigureRequest -> {
                     X11.XConfigureRequestEvent request = (X11.XConfigureRequestEvent) event.readField("xconfigurerequest");
                     this.x11Connection.getX11().XMoveResizeWindow(this.x11Connection.getDisplay(), request.window, request.x, request.y, request.width, request.height);
+
+                    flush = true;
                 }
                 case X11.DestroyNotify -> {
                     X11.XDestroyWindowEvent destroyed = (X11.XDestroyWindowEvent) event.readField("xdestroywindow");
@@ -51,7 +57,7 @@ public class A2WM {
                 }
             }
 
-            this.x11Connection.getX11().XFlush(this.x11Connection.getDisplay());
+            if (flush) this.x11Connection.getX11().XFlush(this.x11Connection.getDisplay());
         }
     }
 

@@ -12,6 +12,7 @@ import fr.acth2.a2wm.x11.X11Connection;
 import fr.acth2.a2wm.x11.X11WindowAttributes;
 import fr.acth2.a2wm.x11.wm.A2WM;
 
+import java.awt.*;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -56,8 +57,6 @@ public class Initializer {
         this.syncManager = new SyncManager();
         this.scheduler  = new TaskScheduler(this.memoryManager.getInt("scheduler_threads", 2), this.getSyncManager());
 
-        this.wmInit();
-
         if (!this.memoryManager.getBool("ran_once")) {
             SmartLogger.log("running the first boot procedure");
 
@@ -84,13 +83,19 @@ public class Initializer {
                             + "\"8\":\"-\","
                             + "\"9\":\"volume\""
                             + "}"
-                  + "}"
+                            + "}"
             );
+
+            this.memoryManager.setInt("a2wmborder_width", 2);
+            this.memoryManager.setStr("a2wmborder_focused_color", this.x11Connection.getX11Utilities().x11color(Color.GRAY).toString());
+            this.memoryManager.setStr("a2wmborder_unfocused_color", this.x11Connection.getX11Utilities().x11color(Color.BLACK).toString());
 
             this.memoryManager.setStr("theme", "preset_dark"); // manage themes
             this.memoryManager.setInt("scheduler_threads", 2);
             this.memoryManager.setBool("ran_once", true);
         }
+
+        this.wmInit();
 
         SmartLogger.log("checking the rc directory and file");
         File configDirectory = new File(System.getProperty("user.home") + "/.config/a2wm");

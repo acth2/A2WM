@@ -22,4 +22,8 @@ public interface X11Extension extends Library {
     int XSetInputFocus(X11.Display display, NativeLong focus, int revert_to, NativeLong time);
     int XGetInputFocus(X11.Display display, NativeLongByReference focus_return, IntByReference revert_to_return);
     int XRaiseWindow(X11.Display display, X11.Window window);
+    int XSetWindowBorderWidth(X11.Display display, X11.Window window, int width);
+    int XSetWindowBorder(X11.Display display, X11.Window window, NativeLong pixel);
+    int XGrabButton(X11.Display display, int button, int modifiers, X11.Window grabWindow, int ownerEvents, int eventMask, int pointerMode, int keyboardMode, X11.Window confineTo, NativeLong cursor);
+    int XAllowEvents(X11.Display display, int eventMode, NativeLong time);
 }

@@ -5,6 +5,7 @@ import com.sun.jna.NativeLong;
 import com.sun.jna.platform.unix.X11;
 import fr.acth2.a2wm.x11.X11Connection;
 
+import java.awt.*;
 import java.nio.charset.StandardCharsets;
 
 public class X11Utilities {
@@ -47,11 +48,12 @@ public class X11Utilities {
     }
 
     public void setActiveWindow(X11.Window window) {
+
         setLongProperty(this.x11Connection.getRootWindow(), atom("_NET_ACTIVE_WINDOW"), X11.XA_WINDOW, window == null ? 0 : window.longValue());
         this.x11Connection.getX11().XFlush(this.x11Connection.getDisplay());
     }
 
-    public X11Connection getX11Connection() {
-        return this.x11Connection;
+    public NativeLong x11color(Color color) {
+        return new NativeLong(color.getRGB() & 0xFFFFFFFFL);
     }
 }

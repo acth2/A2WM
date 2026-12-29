@@ -52,6 +52,19 @@ public class A2WM {
 
                 case X11.KeyPress -> flush = keybinds.handle((X11.XKeyEvent) event.readField("xkey"));
 
+                case X11.UnmapNotify -> {
+                    X11.XUnmapEvent unmap = (X11.XUnmapEvent) event.readField("xunmap");
+                    this.desktops.unmapped(unmap.window, unmap.send_event != 0);
+                    flush = true;
+                }
+
+                case X11.ButtonPress -> {
+                    X11.XButtonEvent button = (X11.XButtonEvent) event.readField("xbutton");
+                    this.desktops.focus(button.window);
+                    X11Extension.INSTANCE.XAllowEvents(this.x11Connection.getDisplay(), 2, new NativeLong(0));
+                    flush = true;
+                }
+
                 case X11.DestroyNotify -> {
                     X11.XDestroyWindowEvent destroyed = (X11.XDestroyWindowEvent) event.readField("xdestroywindow");
                     this.desktops.remove(destroyed.window);

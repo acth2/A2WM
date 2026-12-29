@@ -38,6 +38,10 @@ public class X11Utilities {
                 bytes.length);
     }
 
+    public void setRootCardinal(String property, long value) {
+        this.x11Connection.getX11Utilities().setLongProperty(this.x11Connection.getRootWindow(), this.x11Connection.getX11Utilities().atom(property), X11.XA_CARDINAL, value);
+    }
+
     public X11.Atom atom(String name) {
         return this.x11Connection.getX11().XInternAtom(this.x11Connection.getDisplay(), name, false);
     }

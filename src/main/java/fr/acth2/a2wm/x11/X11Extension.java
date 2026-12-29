@@ -21,4 +21,5 @@ public interface X11Extension extends Library {
 
     int XSetInputFocus(X11.Display display, NativeLong focus, int revert_to, NativeLong time);
     int XGetInputFocus(X11.Display display, NativeLongByReference focus_return, IntByReference revert_to_return);
+    int XRaiseWindow(X11.Display display, X11.Window window);
 }

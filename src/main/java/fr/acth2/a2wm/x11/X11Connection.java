@@ -61,9 +61,79 @@ public class X11Connection implements AutoCloseable {
         return windowId;
     }
 
-    // todo: replace it with a new system that get _net_active_window. need to make the wm logic first...
     public String getFocusedWindowName() {
-        return "i made errors so now i am that.";
+        X11.Atom netActiveWindow = x11.XInternAtom(
+                display, Flag.ACTIVE_WINDOW.getAtomName(), false
+        );
+
+        X11.AtomByReference actualType = new X11.AtomByReference();
+        IntByReference actualFormat = new IntByReference();
+        NativeLongByReference nItems = new NativeLongByReference();
+        NativeLongByReference bytesAfter = new NativeLongByReference();
+        PointerByReference property = new PointerByReference();
+
+        int status = x11.XGetWindowProperty(
+                display,
+                root,
+                netActiveWindow,
+                new NativeLong(0),
+                new NativeLong(1),
+                false,
+                X11.XA_WINDOW,
+                actualType,
+                actualFormat,
+                nItems,
+                bytesAfter,
+                property
+        );
+
+        if (status != 0 || property.getValue() == null || nItems.getValue().longValue() == 0) {
+            return "";
+        }
+
+        try {
+            X11.Window focusedWindow = new X11.Window(property.getValue().getNativeLong(0).longValue());
+
+            X11.Atom netWmName = x11.XInternAtom(display, Flag.WM_NAME.getAtomName(), false);
+            X11.Atom utf8String = x11.XInternAtom(display, "UTF8_STRING", false);
+
+            PointerByReference nameProperty = new PointerByReference();
+            X11.AtomByReference nameType = new X11.AtomByReference();
+            IntByReference nameFormat = new IntByReference();
+            NativeLongByReference nameItems = new NativeLongByReference();
+            NativeLongByReference nameBytesAfter = new NativeLongByReference();
+
+            status = x11.XGetWindowProperty(
+                    display,
+                    focusedWindow,
+                    netWmName,
+                    new NativeLong(0),
+                    new NativeLong(1024),
+                    false,
+                    utf8String,
+                    nameType,
+                    nameFormat,
+                    nameItems,
+                    nameBytesAfter,
+                    nameProperty
+            );
+
+            if (status != 0 || nameProperty.getValue() == null) {
+                return "";
+            }
+
+            try {
+                return nameProperty.getValue().getString(
+                        0,
+                        "UTF-8"
+                );
+            } finally {
+                x11.XFree(nameProperty.getValue());
+            }
+
+        } finally {
+            x11.XFree(property.getValue());
+        }
     }
 
     @Override

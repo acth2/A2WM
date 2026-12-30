@@ -5,6 +5,7 @@ import com.sun.jna.ptr.NativeLongByReference;
 import com.sun.jna.ptr.PointerByReference;
 import fr.acth2.a2util.A2Utils;
 import fr.acth2.a2util.logging.Logger;
+import fr.acth2.a2wm.x11.Flag;
 import fr.acth2.a2wm.x11.X11Connection;
 import fr.acth2.a2wm.x11.X11Extension;
 
@@ -33,7 +34,7 @@ public class FocusTest {
         x11Connection.getX11().XGetWindowProperty(
                  x11Connection.getDisplay(),
                  focusedWindow,
-                 x11Connection.getX11().XInternAtom(x11Connection.getDisplay(), "_NET_WM_NAME", false),
+                 x11Connection.getX11().XInternAtom(x11Connection.getDisplay(), Flag.WM_NAME.getAtomName(), false),
                  new NativeLong(0),
                  new NativeLong(1024),
                  false,

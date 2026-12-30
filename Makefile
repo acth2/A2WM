@@ -1,4 +1,3 @@
-
 JAVA_HOME ?= $(shell dirname $$(dirname $$(readlink -f $$(which javac))))
 
 PREFIX ?= /usr/local
@@ -21,20 +20,16 @@ JAR_TARGET = build/A2WM.jar
 WRAPPER_SOURCE = scripts/a2wm.in
 WRAPPER_TARGET = build/a2wm
 
-wrapper: build
-	sed 's|@PREFIX@|$(PREFIX)|g' $(WRAPPER_SOURCE) > $(WRAPPER_TARGET)
-	chmod 755 $(WRAPPER_TARGET)
-
-
 all: java native wrapper
 
 build:
 	mkdir -p build
 
 java: build
+	rm -rf build/classes
 	mkdir -p build/classes
 	$(JAVAC) -cp "$(LIBS)" -d build/classes $(JAVA_SOURCES)
-	$(JAR) cfe $(JAR_TARGET) a2wm.Main -C build/classes .
+	$(JAR) cfe $(JAR_TARGET) fr.acth2.a2wm.Main -C build/classes .
 
 native: build
 	$(CC) -fPIC -shared \
@@ -46,11 +41,14 @@ native: build
 		-ljawt \
 		-Wl,-rpath,$(JAVA_HOME)/lib
 
+wrapper: build
+	sed 's|@PREFIX@|$(PREFIX)|g' $(WRAPPER_SOURCE) > $(WRAPPER_TARGET)
+	chmod 755 $(WRAPPER_TARGET)
+
 install: all
 	install -d $(DESTDIR)$(BINDIR)
 	install -d $(DESTDIR)$(LIBDIR)
 	install -d $(DESTDIR)$(DATADIR)/lib
-
 	install -m 755 build/A2WM.jar $(DESTDIR)$(DATADIR)/
 	install -m 755 build/$(NATIVE_TARGET) $(DESTDIR)$(LIBDIR)/
 	install -m 644 lib/*.jar $(DESTDIR)$(DATADIR)/lib/

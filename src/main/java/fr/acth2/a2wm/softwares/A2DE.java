@@ -6,6 +6,7 @@ import fr.acth2.a2wm.softwares.topbar.TopBar;
 import fr.acth2.a2wm.x11.Flag;
 
 import javax.swing.*;
+import java.awt.*;
 
 public class A2DE {
     private final boolean loadUi;
@@ -25,12 +26,13 @@ public class A2DE {
             SwingUtilities.invokeLater(() -> {
                 this.topBar = new TopBar(initializer.getScheduler(), initializer.getTopBarSettings());
 
-
-                this.topBar.setVisible(true);
-
+                this.topBar.addNotify();
+                Toolkit.getDefaultToolkit().sync();
 
                 this.populateIds();
                 this.assignAttributes();
+
+                this.topBar.setVisible(true);
             });
         }
     }
@@ -40,6 +42,6 @@ public class A2DE {
     }
 
     public void assignAttributes() {
-        this.initializer.getX11WindowAttributes().addFlag(this.initializer.getWindowIds().getTopbarId(), Flag.TOPBAR);
+        this.initializer.getX11WindowAttributes().addFlag(this.initializer.getWindowIds().getTopbarId(), Flag.DOCK);
     }
 }

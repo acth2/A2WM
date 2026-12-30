@@ -1,14 +1,16 @@
 package fr.acth2.a2wm.x11;
 
 public enum Flag {
-    TOPBAR("_A2WM_TOPBAR"),
+    DOCK("_NET_WM_WINDOW_TYPE_DOCK"),
+
     NOTIFICATION("_A2WM_NOTIFICATION"),
 
     ACTIVE_WINDOW("_NET_ACTIVE_WINDOW"),
     WM_NAME("_NET_WM_NAME"),
 
-    UTF8("UTF8");
 
+    DESKTOP_NUMBERS("_NET_NUMBER_OF_DESKTOPS"),
+    CURRENT_DESKTOP("_NET_CURRENT_DESKTOP");
 
     private final String atomName;
 

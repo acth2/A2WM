@@ -27,7 +27,6 @@ public class Initializer {
     private Environment environment;
     private MemoryManager memoryManager;
     private X11Connection x11Connection;
-    private X11WindowAttributes x11WindowAttributes;
     private WindowIds windowIds;
 
     private TopBarSettings topBarSettings;
@@ -52,7 +51,6 @@ public class Initializer {
 
     public void preInit() throws Exception {
         this.memoryManager = A2Utils.getMemoryManager();
-        this.x11WindowAttributes = new X11WindowAttributes(x11Connection);
         this.windowIds = new WindowIds();
         this.syncManager = new SyncManager();
         this.scheduler  = new TaskScheduler(this.memoryManager.getInt("scheduler_threads", 2), this.getSyncManager());
@@ -164,10 +162,6 @@ public class Initializer {
 
     public X11Connection getX11Connection() {
         return this.x11Connection;
-    }
-
-    public X11WindowAttributes getX11WindowAttributes() {
-        return this.x11WindowAttributes;
     }
 
     public WindowIds getWindowIds() {

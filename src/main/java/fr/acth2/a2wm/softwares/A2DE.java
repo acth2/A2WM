@@ -42,6 +42,6 @@ public class A2DE {
     }
 
     public void assignAttributes() {
-        this.initializer.getX11WindowAttributes().addFlag(this.initializer.getWindowIds().getTopbarId(), Flag.DOCK);
+        this.initializer.getX11Connection().getX11WindowAttributes().addFlag(this.initializer.getWindowIds().getTopbarId(), Flag.TOPBAR);
     }
 }

@@ -19,6 +19,7 @@ public class X11Connection implements AutoCloseable {
     private final X11.Window root;
     private final X11.XErrorHandler errorHandler;
     private final X11Utilities x11Utilities;
+    private final X11WindowAttributes x11WindowAttributes;
 
     public X11Connection() {
         this.x11 = X11.INSTANCE;
@@ -42,6 +43,7 @@ public class X11Connection implements AutoCloseable {
         };
 
         this.x11Utilities = new X11Utilities(this);
+        this.x11WindowAttributes = new X11WindowAttributes(this);
     }
 
     public long getWindowId(Component component) {
@@ -161,6 +163,10 @@ public class X11Connection implements AutoCloseable {
     }
 
     public X11Utilities getX11Utilities() {
-        return x11Utilities;
+        return this.x11Utilities;
+    }
+
+    public X11WindowAttributes getX11WindowAttributes() {
+        return this.x11WindowAttributes;
     }
 }

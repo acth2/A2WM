@@ -86,6 +86,8 @@ public class Initializer {
                             + "}"
             );
 
+            this.memoryManager.setBool("a2wm_animation", true);
+
             this.memoryManager.setInt("a2wmborder_width", 2);
             this.memoryManager.setStr("a2wmborder_focused_color", this.x11Connection.getX11Utilities().x11color(Color.GRAY).toString());
             this.memoryManager.setStr("a2wmborder_unfocused_color", this.x11Connection.getX11Utilities().x11color(Color.BLACK).toString());

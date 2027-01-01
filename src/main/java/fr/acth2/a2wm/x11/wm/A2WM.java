@@ -27,8 +27,6 @@ public class A2WM {
         X11.XEvent event = new X11.XEvent();
         X11.Window active = null;
 
-        this.x11Connection.getX11Utilities().setActiveWindow(null);
-
         while (!Thread.currentThread().isInterrupted()) {
             boolean flush = false;
             this.x11Connection.getX11().XNextEvent(this.x11Connection.getDisplay(), event);
@@ -38,7 +36,7 @@ public class A2WM {
                     X11.XMapRequestEvent map = (X11.XMapRequestEvent) event.readField("xmaprequest");
 
                     // todo: fill isResizable
-                    this.tilingManager.addWindow(map.window, false);
+                    this.tilingManager.addWindow(map.window, true);
 
                     active = map.window;
                     flush = true;
@@ -56,7 +54,7 @@ public class A2WM {
                     X11.XDestroyWindowEvent destroyed = (X11.XDestroyWindowEvent) event.readField("xdestroywindow");
                     if (destroyed.window.equals(active)) {
                         active = null;
-                        this.x11Connection.getX11Utilities().setActiveWindow(null);
+                        this.tilingManager.setActiveWindow(null);
                         flush = true;
                     }
                 }

@@ -33,12 +33,6 @@ public class X11Utilities {
         return this.x11Connection.getX11().XInternAtom(this.x11Connection.getDisplay(), name, false);
     }
 
-    public void setActiveWindow(X11.Window window) {
-        if (window == null) this.x11Connection.getX11().XDeleteProperty(this.x11Connection.getDisplay(), this.x11Connection.getRootWindow(), this.atom(Flag.ACTIVE_WINDOW.getAtomName()));
-        else this.setLongProperty(this.x11Connection.getRootWindow(), this.atom(Flag.ACTIVE_WINDOW.getAtomName()), X11.XA_WINDOW, window.longValue());
-        this.x11Connection.getX11().XFlush(this.x11Connection.getDisplay());
-    }
-
     public NativeLong x11color(Color color) {
         return new NativeLong(color.getRGB() & 0xFFFFFFFFL);
     }

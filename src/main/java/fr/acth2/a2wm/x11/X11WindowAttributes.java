@@ -32,8 +32,6 @@ public class X11WindowAttributes {
                 X11.PropModeReplace,
                 data,
                 0);
-
-        this.x11Connection.getX11().XFlush(this.x11Connection.getDisplay());
     }
 
     public void addFlag(X11.Window window, Flag flag) {
@@ -51,8 +49,6 @@ public class X11WindowAttributes {
                 X11.PropModeReplace,
                 data,
                 0);
-
-        this.x11Connection.getX11().XFlush(this.x11Connection.getDisplay());
     }
 
     public boolean hasFlag(long windowId, Flag flag) {
@@ -131,7 +127,5 @@ public class X11WindowAttributes {
                 this.x11Connection.getDisplay(),
                 new X11.Window(windowId),
                 this.x11Connection.getX11Utilities().atom(flag.getAtomName()));
-
-        this.x11Connection.getX11().XFlush(this.x11Connection.getDisplay());
     }
 }

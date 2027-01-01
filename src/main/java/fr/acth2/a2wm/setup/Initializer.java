@@ -85,11 +85,11 @@ public class Initializer {
             );
 
             this.memoryManager.setBool("a2wm_animation", true);
+            this.memoryManager.setInt("a2wm_padding", 8);
 
             this.memoryManager.setInt("a2wmborder_width", 2);
             this.memoryManager.setStr("a2wmborder_focused_color", this.x11Connection.getX11Utilities().x11color(Color.GRAY).toString());
             this.memoryManager.setStr("a2wmborder_unfocused_color", this.x11Connection.getX11Utilities().x11color(Color.BLACK).toString());
-            this.memoryManager.setInt("a2wmborder_padding", 8);
 
             this.memoryManager.setStr("theme", "preset_dark"); // manage themes
             this.memoryManager.setInt("scheduler_threads", 2);

@@ -38,7 +38,7 @@ public class X11Connection implements AutoCloseable {
         this.jawtBridge = new JAWTBridge();
 
         this.errorHandler = (d, e) -> {
-            System.out.println("Error: X error: " + e.error_code);
+            System.out.println("X11 Error: " + e.error_code);
             return 0;
         };
 
